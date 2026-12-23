@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Personal OS v1.0 · 个人操作系统（达利欧 × 马斯克 × 乔布斯 × 纳瓦尔）</title>
+<style>
+  :root {
+    --bg: #FAF9F6;
+    --bg-elevated: #FFFFFF;
+    --bg-subtle: #F2F0EB;
+    --bg-glass: rgba(250, 249, 246, 0.86);
+    --text: #18181B;
+    --text-secondary: #52525B;
+    --text-muted: #71717A;
+    --border: #E4E2DC;
+    --border-strong: #D4D1C8;
+    --shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.04);
+    --shadow-md: 0 8px 28px rgba(24, 24, 27, 0.06);
+    --shadow-lg: 0 20px 50px rgba(24, 24, 27, 0.09);
+
+    --dalio: #2563EB;
+    --dalio-soft: rgba(37, 99, 235, 0.10);
+    --musk: #EA580C;
+    --musk-soft: rgba(234, 88, 12, 0.10);
+    --jobs: #7C3AED;
+    --jobs-soft: rgba(124, 58, 237, 0.10);
+    --naval: #059669;
+    --naval-soft: rgba(5, 150, 105, 0.10);
+    --accent: #18181B;
+
+    --radius-sm: 10px;
+    --radius-md: 16px;
+    --radius-lg: 24px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0B0D12;
+    --bg-elevated: #131722;
+    --bg-subtle: #1B2130;
+    --bg-glass: rgba(11, 13, 18, 0.85);
+    --text: #F4F4F5;
+    --text-secondary: #A1A1AA;
+    --text-muted: #71717A;
+    --border: #232A3B;
+    --border-strong: #323B52;
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.4);
+    --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.55);
+
+    --dalio: #60A5FA;
+    --dalio-soft: rgba(96, 165, 250, 0.15);
+    --musk: #FB923C;
+    --musk-soft: rgba(251, 146, 60, 0.15);
+    --jobs: #A78BFA;
+    --jobs-soft: rgba(167, 139, 250, 0.15);
+    --naval: #34D399;
+    --naval-soft: rgba(52, 211, 153, 0.15);
+    --accent: #F4F4F5;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; font-size: 16px; }
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+
+  /* Reading Progress */
+  #progress-bar {
+    position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+    background: linear-gradient(90deg, var(--naval), var(--jobs), var(--musk), var(--dalio));
+    z-index: 1000; transition: width 0.08s linear;
+  }
+
+  /* Navigation */
+  .nav {
+    position: sticky; top: 0; z-index: 900;
+    background: var(--bg-glass);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-inner {
+    max-width: 1180px; margin: 0 auto; padding: 12px 24px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 700; font-size: 15px; letter-spacing: -0.02em; text-decoration: none; color: var(--text);
+    white-space: nowrap;
+  }
+  .brand-dot {
+    width: 24px; height: 24px; border-radius: 7px;
+    background: conic-gradient(from 45deg, var(--dalio), var(--musk), var(--jobs), var(--naval), var(--dalio));
+    display: inline-block; flex-shrink: 0;
+  }
+  .nav-links {
+    display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none;
+  }
+  .nav-links::-webkit-scrollbar { display: none; }
+  .nav-links a {
+    color: var(--text-secondary); text-decoration: none; font-size: 13.5px; font-weight: 500;
+    padding: 6px 11px; border-radius: 8px; white-space: nowrap; transition: all 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); background: var(--bg-subtle); }
+  .nav-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .btn-icon {
+    border: 1px solid var(--border); background: var(--bg-elevated); color: var(--text);
+    padding: 6px 12px; border-radius: 9px; font-size: 13px; font-weight: 500; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s;
+  }
+  .btn-icon:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+
+  /* Layout */
+  .container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+  section { padding: 64px 0; border-bottom: 1px solid var(--border); }
+  section:last-of-type { border-bottom: none; }
+
+  .section-eyebrow {
+    font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted);
+    margin-bottom: 8px; display: flex; align-items: center; gap: 8px;
+  }
+  .section-title {
+    font-size: clamp(24px, 3.2vw, 34px); font-weight: 800; letter-spacing: -0.03em;
+    line-height: 1.22; margin-bottom: 12px;
+  }
+  .section-desc {
+    font-size: 16px; color: var(--text-secondary); max-width: 740px; margin-bottom: 32px;
+  }
+
+  /* Hero */
+  .hero { padding: 68px 0 56px; position: relative; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 5px 14px; border-radius: 999px;
+    background: var(--bg-elevated); border: 1px solid var(--border);
+    font-size: 12.5px; font-weight: 600; color: var(--text-secondary);
+    box-shadow: var(--shadow-sm); margin-bottom: 22px;
+  }
+  .hero h1 {
+    font-size: clamp(32px, 5vw, 52px); font-weight: 850; letter-spacing: -0.04em;
+    line-height: 1.12; margin-bottom: 18px;
+  }
+  .hero-gradient {
+    background: linear-gradient(120deg, var(--dalio), var(--jobs) 38%, var(--musk) 70%, var(--naval));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero-sub {
+    font-size: clamp(16px, 1.8vw, 19px); color: var(--text-secondary);
+    max-width: 780px; margin-bottom: 28px;
+  }
+  .master-pills {
+    display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 32px;
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 14px; border-radius: 999px; font-size: 13.5px; font-weight: 600;
+    border: 1px solid transparent;
+  }
+  .pill-dalio { background: var(--dalio-soft); color: var(--dalio); }
+  .pill-musk { background: var(--musk-soft); color: var(--musk); }
+  .pill-jobs { background: var(--jobs-soft); color: var(--jobs); }
+  .pill-naval { background: var(--naval-soft); color: var(--naval); }
+
+  /* Editable North Star Banner */
+  .manifesto-box {
+    background: var(--bg-elevated); border: 1px solid var(--border);
+    border-radius: var(--radius-md); padding: 20px 24px;
+    box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 10px;
+  }
+  .manifesto-header {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    font-size: 12.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .manifesto-text {
+    font-size: 16.5px; font-weight: 500; color: var(--text); outline: none;
+    padding: 8px 12px; border-radius: 10px; border: 1px dashed transparent;
+    transition: all 0.2s; line-height: 1.65;
+  }
+  .manifesto-text:hover, .manifesto-text:focus {
+    background: var(--bg-subtle); border-color: var(--border-strong);
+  }
+
+  /* Grid helpers */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 960px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  }
+
+  /* Card */
+  .card {
+    background: var(--bg-elevated); border: 1px solid var(--border);
+    border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-sm);
+    transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+  }
+  .card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md); }
+
+  /* Quad-Core Interactive Visual */
+  .quad-layout {
+    display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 28px; align-items: center;
+  }
+  @media (max-width: 960px) { .quad-layout { grid-template-columns: 1fr; } }
+
+  .svg-stage {
+    background: var(--bg-elevated); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--shadow-md);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .core-node { cursor: pointer; transition: transform 0.25s ease, filter 0.25s ease; transform-box: fill-box; transform-origin: center; }
+  .core-node:hover { transform: scale(1.04); }
+  .core-node.dimmed rect { stroke-opacity: 0.35; }
+  .core-node.dimmed text { opacity: 0.48; }
+  .core-node:not(.dimmed) rect { filter: drop-shadow(0 6px 16px rgba(24, 24, 27, 0.10)); }
+  .core-detail {
+    background: var(--bg-elevated); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 28px; box-shadow: var(--shadow-md);
+    min-height: 410px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .core-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .core-tab {
+    border: 1px solid var(--border); background: var(--bg-subtle); color: var(--text-secondary);
+    padding: 6px 13px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .core-tab.active[data-core="dalio"] { background: var(--dalio); color: #fff; border-color: var(--dalio); }
+  .core-tab.active[data-core="musk"] { background: var(--musk); color: #fff; border-color: var(--musk); }
+  .core-tab.active[data-core="jobs"] { background: var(--jobs); color: #fff; border-color: var(--jobs); }
+  .core-tab.active[data-core="naval"] { background: var(--naval); color: #fff; border-color: var(--naval); }
+
+  .axiom-quote {
+    font-size: 18px; font-weight: 700; line-height: 1.45; padding: 14px 18px;
+    border-left: 4px solid var(--dalio); background: var(--bg-subtle);
+    border-radius: 0 12px 12px 0; margin: 14px 0 18px;
+  }
+  .weapon-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+  .weapon-list li { display: flex; gap: 10px; font-size: 14.5px; color: var(--text-secondary); }
+  .weapon-list li strong { color: var(--text); }
+  .warning-box {
+    background: var(--bg-subtle); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px 14px; font-size: 13.5px; color: var(--text-secondary);
+  }
+
+  /* Radar section */
+  .radar-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; justify-content: center; }
+  .radar-btn {
+    border: 1px solid var(--border); background: var(--bg-subtle); color: var(--text-secondary);
+    padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+  }
+  .radar-btn.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+  /* 6-Step Execution Engine */
+  .pipeline-grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px;
+  }
+  @media (max-width: 960px) { .pipeline-grid { grid-template-columns: 1fr; } }
+  .step-card {
+    background: var(--bg-elevated); border: 1px solid var(--border);
+    border-radius: var(--radius-md); padding: 22px; position: relative;
+    display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shadow-sm);
+  }
+  .step-num {
+    font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+    color: var(--text-muted); display: flex; align-items: center; justify-content: space-between;
+  }
+  .step-card h3 { font-size: 17px; font-weight: 750; letter-spacing: -0.02em; }
+  .step-card p { font-size: 14px; color: var(--text-secondary); }
+
+  /* Tag badges */
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag {
+    font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 999px;
+  }
+  .tag-dalio { background: var(--dalio-soft); color: var(--dalio); }
+  .tag-musk { background: var(--musk-soft); color: var(--musk); }
+  .tag-jobs { background: var(--jobs-soft); color: var(--jobs); }
+  .tag-naval { background: var(--naval-soft); color: var(--naval); }
+
+  /* 5 Subsystems Tabs */
+  .os-toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+    margin-bottom: 24px;
+  }
+  .sub-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sub-tab {
+    border: 1px solid var(--border); background: var(--bg-elevated); color: var(--text-secondary);
+    padding: 9px 16px; border-radius: 12px; font-size: 14px; font-weight: 650; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .sub-tab:hover { border-color: var(--border-strong); color: var(--text); }
+  .sub-tab.active { background: var(--text); color: var(--bg); border-color: var(--text); box-shadow: var(--shadow-sm); }
+
+  .filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .filter-label { font-size: 12.5px; color: var(--text-muted); margin-right: 4px; }
+  .filter-chip {
+    border: 1px solid var(--border); background: var(--bg-subtle); color: var(--text-secondary);
+    padding: 5px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+  }
+  .filter-chip.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+  .module-panel { display: none; }
+  .module-panel.active { display: block; }
+  .module-panel.animate-in { animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .principle-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  @media (max-width: 860px) { .principle-grid { grid-template-columns: 1fr; } }
+
+  .principle-card {
+    background: var(--bg-elevated); border: 1px solid var(--border);
+    border-radius: var(--radius-md); padding: 22px; display: flex; flex-direction: column; gap: 10px;
+    transition: all 0.25s ease;
+  }
+  .principle-card.muted { opacity: 0.22; transform: scale(0.985); }
+  .principle-card h4 { font-size: 16.5px; font-weight: 750; letter-spacing: -0.015em; }
+  .principle-card p { font-size: 14.5px; color: var(--text-secondary); }
+  .principle-action {
+    margin-top: auto; padding-top: 10px; border-top: 1px dashed var(--border);
+    font-size: 13px; color: var(--text); font-weight: 500;
+  }
+  .principle-action span { color: var(--text-muted); font-weight: 600; margin-right: 4px; }
+
+  /* Wealth Formula Visual */
+  .formula-banner {
+    background: linear-gradient(135deg, var(--naval-soft), var(--dalio-soft));
+    border: 1px solid var(--border); border-radius: var(--radius-md);
+    padding: 22px 24px; margin-bottom: 22px;
+  }
+  .formula-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px;
+    margin-top: 12px;
+  }
+  .formula-box {
+    background: var(--bg-elevated); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px 16px; text-align: center; min-width: 148px;
+    box-shadow: var(--shadow-sm);
+  }
+  .formula-box strong { display: block; font-size: 15px; color: var(--text); }
+  .formula-box small { font-size: 12px; color: var(--text-muted); }
+  .formula-op { font-size: 20px; font-weight: 800; color: var(--naval); }
+
+  /* Conflicts Resolution */
+  .conflict-card {
+    background: var(--bg-elevated); border: 1px solid var(--border);
+    border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-sm);
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .spectrum {
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px;
+    background: var(--bg-subtle); padding: 12px 14px; border-radius: 12px;
+  }
+  .pole { font-size: 13.5px; font-weight: 700; }
+  .pole.right { text-align: right; }
+  .vs-badge {
+    font-family: var(--font-mono); font-size: 11px; font-weight: 800;
+    padding: 3px 8px; border-radius: 999px; background: var(--bg-elevated); border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+  .protocol-box {
+    padding: 14px 16px; border-radius: 12px;
+    background: linear-gradient(90deg, var(--bg-subtle), transparent);
+    border-left: 3px solid var(--text); font-size: 14.5px;
+  }
+  .protocol-box strong { display: block; margin-bottom: 4px; color: var(--text); }
+  .protocol-box span { color: var(--text-secondary); }
+
+  /* Scenario Compass */
+  .compass-layout { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 24px; align-items: stretch; }
+  @media (max-width: 900px) { .compass-layout { grid-template-columns: 1fr; } }
+  .scenario-list { display: flex; flex-direction: column; gap: 10px; }
+  .scenario-btn {
+    text-align: left; border: 1px solid var(--border); background: var(--bg-elevated);
+    color: var(--text); padding: 14px 16px; border-radius: 14px; cursor: pointer;
+    transition: all 0.2s; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    font-size: 14.5px; font-weight: 600;
+  }
+  .scenario-btn:hover { border-color: var(--border-strong); transform: translateX(3px); }
+  .scenario-btn.active {
+    background: var(--text); color: var(--bg); border-color: var(--text); box-shadow: var(--shadow-md);
+  }
+  .scenario-output {
+    background: var(--bg-elevated); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 28px; box-shadow: var(--shadow-md);
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .rx-step {
+    padding: 13px 16px; border-radius: 12px; background: var(--bg-subtle);
+    border: 1px solid var(--border); font-size: 14.5px;
+  }
+  .rx-step-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; font-weight: 700; }
+
+  /* Interactive Decision Checklist & Rituals */
+  .checklist-header {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px;
+  }
+  .score-pill {
+    font-family: var(--font-mono); font-size: 13px; font-weight: 700;
+    padding: 5px 12px; border-radius: 999px; background: var(--bg-subtle); border: 1px solid var(--border);
+  }
+  .score-pill.ready { background: var(--naval-soft); color: var(--naval); border-color: var(--naval); }
+
+  .check-item {
+    display: flex; align-items: flex-start; gap: 12px; padding: 13px 14px;
+    border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px;
+    cursor: pointer; background: var(--bg-elevated); transition: all 0.2s;
+  }
+  .check-item:hover { border-color: var(--border-strong); }
+  .check-item.checked { background: var(--bg-subtle); border-color: var(--naval); }
+  .check-item input[type="checkbox"] {
+    width: 18px; height: 18px; margin-top: 3px; accent-color: var(--naval); cursor: pointer; flex-shrink: 0;
+  }
+  .check-item .check-title { font-size: 14.5px; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .check-item .check-desc { font-size: 13.5px; color: var(--text-secondary); margin-top: 2px; }
+
+  /* Living Principles Journal */
+  .journal-form {
+    display: grid; grid-template-columns: 150px 1fr auto; gap: 10px; margin-bottom: 18px;
+  }
+  @media (max-width: 720px) { .journal-form { grid-template-columns: 1fr; } }
+  .input, select {
+    border: 1px solid var(--border); background: var(--bg-elevated); color: var(--text);
+    padding: 10px 14px; border-radius: 10px; font-size: 14px; font-family: inherit; outline: none;
+  }
+  .input:focus, select:focus { border-color: var(--dalio); }
+  .btn-primary {
+    border: none; background: var(--text); color: var(--bg);
+    padding: 10px 18px; border-radius: 10px; font-size: 14px; font-weight: 650; cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .btn-primary:hover { opacity: 0.88; }
+  .journal-list { display: flex; flex-direction: column; gap: 10px; }
+  .journal-entry {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    padding: 14px 16px; border-radius: 12px; background: var(--bg-subtle); border: 1px solid var(--border);
+  }
+  .journal-meta { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); margin-bottom: 4px; display: flex; gap: 8px; align-items: center; }
+  .btn-del {
+    border: none; background: transparent; color: var(--text-muted); cursor: pointer;
+    font-size: 13px; padding: 4px 8px; border-radius: 6px;
+  }
+  .btn-del:hover { background: var(--bg-elevated); color: var(--musk); }
+
+  footer {
+    padding: 36px 0 60px; text-align: center; color: var(--text-muted); font-size: 13.5px;
+  }
+
+  /* Print Friendly */
+  @media print {
+    .nav, #progress-bar, .btn-icon, .journal-form, .btn-del { display: none !important; }
+    body { background: #fff !important; color: #000 !important; }
+    section { padding: 24px 0; break-inside: avoid; }
+    .module-panel { display: block !important; margin-bottom: 24px; }
+  }
+</style>
+</head>
+<body>
+<div id="progress-bar"></div>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#top">
+      <span class="brand-dot"></span>
+      <span>Personal OS <small style="font-weight:500;opacity:0.6">v1.0</small></span>
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="#quad-core">四核架构</a>
+      <a href="#execution">六步引擎</a>
+      <a href="#subsystems">五大子系统</a>
+      <a href="#conflicts">冲突调和</a>
+      <a href="#compass">决策罗盘</a>
+      <a href="#workbench">自检与日志</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="btn-icon" id="theme-toggle" type="button" title="切换深浅主题">🌙 深色</button>
+      <button class="btn-icon" onclick="window.print()" type="button" title="打印或导出PDF">🖨️ 打印</button>
+    </div>
+  </div>
+</header>
+
+<main id="top" class="container">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-badge">QUAD-CORE PERSONAL OPERATING SYSTEM · 2027 EDITION</div>
+    <h1>融合四位顶级思想者的<br><span class="hero-gradient">我的个人操作系统</span></h1>
+    <p class="hero-sub">
+      不堆砌碎片语录，不盲从单一偶像。把 <strong>瑞·达利欧</strong> 的现实与系统、<strong>埃隆·马斯克</strong> 的第一性原理与极速执行、<strong>史蒂夫·乔布斯</strong> 的极致品味与减法、<strong>纳瓦尔</strong> 的杠杆复利与内心自由，编译成一套彼此制衡、每日可运行的个人内核。
+    </p>
+    <div class="master-pills">
+      <span class="pill pill-dalio">● 瑞·达利欧 · 现实与系统校准核</span>
+      <span class="pill pill-musk">● 埃隆·马斯克 · 物理极限与速度核</span>
+      <span class="pill pill-jobs">● 史蒂夫·乔布斯 · 品味与极致减法核</span>
+      <span class="pill pill-naval">● 纳瓦尔 · 复利杠杆与自由核</span>
+    </div>
+
+    <div class="manifesto-box">
+      <div class="manifesto-header">
+        <span>✦ 我的个人北极星宣言（点击下方文字可直接编辑，自动本地保存）</span>
+        <span id="save-status" style="font-weight:500;text-transform:none;">已同步本地</span>
+      </div>
+      <div id="manifesto-editor" class="manifesto-text" contenteditable="true" spellcheck="false">
+        用纳瓦尔的眼光选择长期高杠杆战场，用乔布斯的审美砍掉 90% 的平庸干扰，用马斯克的第一性原理与速度打穿物理瓶颈，用达利欧的极度求真把每一次痛苦沉淀为持续进化的系统——目标狂飙，内心平静。
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 1: QUAD-CORE ARCHITECTURE + RADAR -->
+  <section id="quad-core">
+    <div class="section-eyebrow">01 / ARCHITECTURE</div>
+    <h2 class="section-title">四核协同飞轮与能力包络线</h2>
+    <p class="section-desc">单靠任何一位大师都会走向失衡。点击飞轮中的任意内核，查看其底层公理、核心武器以及需要用其他核来制衡的“副作用”。</p>
+
+    <div class="quad-layout">
+      <!-- Interactive SVG Flywheel -->
+      <div class="svg-stage">
+        <svg id="flywheel-svg" viewBox="0 0 540 450" width="100%" style="max-width:500px" role="img" aria-label="四核协同飞轮图">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor" opacity="0.7"></path>
+            </marker>
+          </defs>
+
+          <!-- Connecting flywheel ring -->
+          <circle cx="270" cy="225" r="134" fill="none" stroke="var(--border-strong)" stroke-width="2" stroke-dasharray="6 6" />
+
+          <!-- Directional arcs (Clockwise, cleanly stopping outside card borders) -->
+          <path d="M 224 98 A 134 134 0 0 1 312 97" fill="none" stroke="var(--naval)" stroke-width="2.6" stroke-linecap="round" marker-end="url(#arrow)" style="color:var(--naval)" />
+          <path d="M 398 172 A 134 134 0 0 1 399 276" fill="none" stroke="var(--jobs)" stroke-width="2.6" stroke-linecap="round" marker-end="url(#arrow)" style="color:var(--jobs)" />
+          <path d="M 316 352 A 134 134 0 0 1 228 352" fill="none" stroke="var(--musk)" stroke-width="2.6" stroke-linecap="round" marker-end="url(#arrow)" style="color:var(--musk)" />
+          <path d="M 141 278 A 134 134 0 0 1 142 174" fill="none" stroke="var(--dalio)" stroke-width="2.6" stroke-linecap="round" marker-end="url(#arrow)" style="color:var(--dalio)" />
+
+          <!-- Flow pill labels (positioned cleanly outside ring, zero overlap) -->
+          <g transform="translate(270, 56)">
+            <rect x="-56" y="-13" width="112" height="26" rx="13" fill="var(--bg-subtle)" stroke="var(--border)" />
+            <text x="0" y="4" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--naval)">① 定赛道与杠杆</text>
+          </g>
+          <g transform="translate(466, 225)">
+            <rect x="-56" y="-13" width="112" height="26" rx="13" fill="var(--bg-subtle)" stroke="var(--border)" />
+            <text x="0" y="4" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--jobs)">② 做减法定品味</text>
+          </g>
+          <g transform="translate(270, 396)">
+            <rect x="-56" y="-13" width="112" height="26" rx="13" fill="var(--bg-subtle)" stroke="var(--border)" />
+            <text x="0" y="4" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--musk)">③ 破极限速交付</text>
+          </g>
+          <g transform="translate(74, 225)">
+            <rect x="-56" y="-13" width="112" height="26" rx="13" fill="var(--bg-subtle)" stroke="var(--border)" />
+            <text x="0" y="4" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--dalio)">④ 沉淀原则校准</text>
+          </g>
+
+          <!-- Center OS hub -->
+          <circle cx="270" cy="225" r="56" fill="var(--bg-subtle)" stroke="var(--border-strong)" stroke-width="2" />
+          <text x="270" y="219" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--text)">MY PERSONAL</text>
+          <text x="270" y="238" text-anchor="middle" font-size="15" font-weight="900" fill="var(--text)">OS v1.0</text>
+
+          <!-- Node 1: Naval (Top-Left) -->
+          <g class="core-node" data-core="naval" transform="translate(152, 128)">
+            <rect x="-66" y="-33" width="132" height="66" rx="16" fill="var(--bg-elevated)" stroke="var(--naval)" stroke-width="2.5" />
+            <text x="0" y="-6" text-anchor="middle" font-size="14" font-weight="800" fill="var(--naval)">纳瓦尔</text>
+            <text x="0" y="15" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text-secondary)">杠杆 · 复利 · 平静</text>
+          </g>
+
+          <!-- Node 2: Jobs (Top-Right) -->
+          <g class="core-node" data-core="jobs" transform="translate(388, 128)">
+            <rect x="-66" y="-33" width="132" height="66" rx="16" fill="var(--bg-elevated)" stroke="var(--jobs)" stroke-width="2.5" />
+            <text x="0" y="-6" text-anchor="middle" font-size="14" font-weight="800" fill="var(--jobs)">史蒂夫·乔布斯</text>
+            <text x="0" y="15" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text-secondary)">品味 · 减法 · 专注</text>
+          </g>
+
+          <!-- Node 3: Musk (Bottom-Right) -->
+          <g class="core-node" data-core="musk" transform="translate(388, 322)">
+            <rect x="-66" y="-33" width="132" height="66" rx="16" fill="var(--bg-elevated)" stroke="var(--musk)" stroke-width="2.5" />
+            <text x="0" y="-6" text-anchor="middle" font-size="14" font-weight="800" fill="var(--musk)">埃隆·马斯克</text>
+            <text x="0" y="15" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text-secondary)">第一性原理 · 速度</text>
+          </g>
+
+          <!-- Node 4: Dalio (Bottom-Left) -->
+          <g class="core-node" data-core="dalio" transform="translate(152, 322)">
+            <rect x="-66" y="-33" width="132" height="66" rx="16" fill="var(--bg-elevated)" stroke="var(--dalio)" stroke-width="2.5" />
+            <text x="0" y="-6" text-anchor="middle" font-size="14" font-weight="800" fill="var(--dalio)">瑞·达利欧</text>
+            <text x="0" y="15" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text-secondary)">现实 · 原则 · 机器</text>
+          </g>
+        </svg>
+        <div style="font-size:12.5px;color:var(--text-muted);margin-top:4px;">👆 点击任意核心节点切换右侧详解</div>
+      </div>
+
+      <!-- Detail Panel -->
+      <div class="core-detail" id="core-detail-panel">
+        <div>
+          <div class="core-tabs">
+            <button class="core-tab active" data-core="dalio">瑞·达利欧</button>
+            <button class="core-tab" data-core="musk">埃隆·马斯克</button>
+            <button class="core-tab" data-core="jobs">史蒂夫·乔布斯</button>
+            <button class="core-tab" data-core="naval">纳瓦尔</button>
+          </div>
+          <div id="core-content"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Capability Radar Chart -->
+    <div class="card" style="margin-top:28px;">
+      <div class="grid-2" style="align-items:center;">
+        <div>
+          <div class="section-eyebrow">BALANCE ENVELOPE</div>
+          <h3 style="font-size:21px;font-weight:800;margin-bottom:10px;">为什么必须四核融合？五维能力雷达对比</h3>
+          <p style="font-size:14.5px;color:var(--text-secondary);margin-bottom:16px;">
+            每位大师都在 1～2 个维度做到了人类极限，同时在另一些维度存在明显短板。点选下方按钮，对比单核轮廓与<strong>「融合后的外包络线」</strong>。
+          </p>
+          <div class="radar-controls" style="justify-content:flex-start;">
+            <button class="radar-btn active" data-radar="all">融合外包络线（我的OS）</button>
+            <button class="radar-btn" data-radar="dalio">瑞·达利欧</button>
+            <button class="radar-btn" data-radar="musk">埃隆·马斯克</button>
+            <button class="radar-btn" data-radar="jobs">史蒂夫·乔布斯</button>
+            <button class="radar-btn" data-radar="naval">纳瓦尔</button>
+          </div>
+          <p id="radar-caption" style="font-size:13.5px;color:var(--text-secondary);margin-top:16px;padding:12px 14px;background:var(--bg-subtle);border-radius:10px;">
+            <strong>我的融合 OS</strong>：取四位大师的最强外包络线——既有马斯克的破局锋芒与乔布斯的审美高度，又有达利欧的冷静纠偏与纳瓦尔的复利松弛。
+          </p>
+        </div>
+        <div style="display:flex;justify-content:center;">
+          <svg id="radar-svg" viewBox="0 0 420 330" width="100%" style="max-width:400px" role="img" aria-label="五维能力雷达图"></svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: 6-STEP EXECUTION ENGINE -->
+  <section id="execution">
+    <div class="section-eyebrow">02 / CORE ALGORITHM</div>
+    <h2 class="section-title">融合版「六步破局执行引擎」</h2>
+    <p class="section-desc">将达利欧的五步进化流程、马斯克的工程五步算法、乔布斯的减法与纳瓦尔的“狮子捕猎节律”无缝咬合为一条标准攻坚流水线。</p>
+
+    <div class="pipeline-grid">
+      <div class="step-card">
+        <div class="step-num"><span>STEP 01</span><div class="tags"><span class="tag tag-dalio">达利欧</span><span class="tag tag-musk">马斯克</span></div></div>
+        <h3>锚定硬目标 & 质疑需求</h3>
+        <p>设定清晰、可度量的硬目标；无情拷问每一个子需求——必须署具体个人名字，绝不迷信权威或“部门惯例”。</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num"><span>STEP 02</span><div class="tags"><span class="tag tag-dalio">达利欧</span></div></div>
+        <h3>直面问题 & 诊断根因</h3>
+        <p>绝不容忍卡点存在。连续追问穿透表面症状（直接原因），直击背后的机制漏洞、能力错配或错误物理假设（根本原因）。</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num"><span>STEP 03</span><div class="tags"><span class="tag tag-musk">马斯克</span><span class="tag tag-jobs">乔布斯</span></div></div>
+        <h3>暴力删除（Delete First）</h3>
+        <p>优化前先砍掉一切多余流程、会议、页面与伪需求。<strong>检验标准</strong>：如果后来没被迫加回 10%，说明删得还不够狠。</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num"><span>STEP 04</span><div class="tags"><span class="tag tag-jobs">乔布斯</span><span class="tag tag-musk">马斯克</span></div></div>
+        <h3>极简设计 & 压缩白痴指数</h3>
+        <p>绝不去优化本不该存在的东西。把唯一主干道打磨到端到端无摩擦，把“总成本/物理基础成本”的白痴指数压到极限。</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num"><span>STEP 05</span><div class="tags"><span class="tag tag-musk">马斯克</span><span class="tag tag-naval">纳瓦尔</span></div></div>
+        <h3>加速迭代 & 狮子式冲刺</h3>
+        <p>删干净后再全速加速。用高密度 Time-block 像<strong>狮子捕猎</strong>般集中火力打穿瓶颈，打完立刻深度休整，拒绝“奶牛式”低效耗时间。</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num"><span>STEP 06</span><div class="tags"><span class="tag tag-musk">马斯克</span><span class="tag tag-dalio">达利欧</span></div></div>
+        <h3>自动化 & 原则固化</h3>
+        <p>最后一步才用代码、AI 或制度实现自动化。每次成功或踩坑必须写成 1 条书面原则入库，保证永不在同一个坑摔两次。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: 5 SUBSYSTEMS -->
+  <section id="subsystems">
+    <div class="section-eyebrow">03 / FULL-STACK OS MODULES</div>
+    <h2 class="section-title">五大个人子系统全谱</h2>
+    <p class="section-desc">按场景切换五大子系统，也可按右侧大师标签高亮查看每位思想者的具体贡献。</p>
+
+    <div class="os-toolbar">
+      <div class="sub-tabs" role="tablist">
+        <button class="sub-tab active" data-tab="cognitive">01 底层认知</button>
+        <button class="sub-tab" data-tab="work">02 工作执行</button>
+        <button class="sub-tab" data-tab="strategy">03 商业战略</button>
+        <button class="sub-tab" data-tab="wealth">04 财富杠杆</button>
+        <button class="sub-tab" data-tab="life">05 生活心智</button>
+      </div>
+      <div class="filter-bar">
+        <span class="filter-label">高亮来源：</span>
+        <button class="filter-chip active" data-filter="all">全部</button>
+        <button class="filter-chip" data-filter="dalio">达利欧</button>
+        <button class="filter-chip" data-filter="musk">马斯克</button>
+        <button class="filter-chip" data-filter="jobs">乔布斯</button>
+        <button class="filter-chip" data-filter="naval">纳瓦尔</button>
+      </div>
+    </div>
+
+    <!-- Tab 1: Cognitive -->
+    <div class="module-panel active" data-panel="cognitive">
+      <div class="principle-grid">
+        <div class="principle-card" data-sources="dalio">
+          <div class="tags"><span class="tag tag-dalio">瑞·达利欧</span></div>
+          <h4>现实优先与“两个我”俯视视角</h4>
+          <p>永远区分“我希望世界怎样”和“世界实际怎样”。学会从高空抽离，让“设计者我”像工程师修机器一样冷静审视“执行者我”的盲区与情绪。</p>
+          <div class="principle-action"><span>行动准则：</span>情绪上头时先写下纯客观事实，不带任何形容词。</div>
+        </div>
+        <div class="principle-card" data-sources="musk">
+          <div class="tags"><span class="tag tag-musk">埃隆·马斯克</span></div>
+          <h4>第一性原理推理（拒绝类比思维）</h4>
+          <p>遇到昂贵、低效的行业惯例，拒绝“别人都是这么做的”。向下拆解到不可再分的物理、数学或人性基本事实，从零重新向上推导最优解。</p>
+          <div class="principle-action"><span>行动准则：</span>每周挑 1 个默认流程，算一次它的“白痴指数”。</div>
+        </div>
+        <div class="principle-card" data-sources="dalio naval">
+          <div class="tags"><span class="tag tag-dalio">瑞·达利欧</span><span class="tag tag-naval">纳瓦尔</span></div>
+          <h4>头脑极度开放 × 可信度加权</h4>
+          <p>时刻假设“我可能是错的”。主动寻找该领域有多次实战成功记录、且逻辑严谨的反对者拷问自己的方案；但对没下过场、只凭情绪发言的噪音果断屏蔽。</p>
+          <div class="principle-action"><span>行动准则：</span>大决策前，必须找到至少 1 位高可信度的“红军反对者”。</div>
+        </div>
+        <div class="principle-card" data-sources="naval jobs">
+          <div class="tags"><span class="tag tag-naval">纳瓦尔</span><span class="tag tag-jobs">史蒂夫·乔布斯</span></div>
+          <h4>基础学科地基 × 人文审美品味</h4>
+          <p>用数学、物理、微观经济学、博弈论决定思考的下限；用艺术、历史、设计与人类顶级造物滋养品味（Taste），决定判断与创造的上限。</p>
+          <div class="principle-action"><span>行动准则：</span>80% 阅读给经典与基础学科，20% 用来感受世界顶级作品。</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 2: Work -->
+    <div class="module-panel" data-panel="work">
+      <div class="principle-grid">
+        <div class="principle-card" data-sources="jobs">
+          <div class="tags"><span class="tag tag-jobs">史蒂夫·乔布斯</span></div>
+          <h4>专注就是对 1000 件好事说 No</h4>
+          <p>真正的差距不在你做了多少件事，而在于你敢砍掉多少“看起来也不错”的诱惑。把 1 件核心的事做到 99 分，胜过把 10 件事做到 60 分。</p>
+          <div class="principle-action"><span>行动准则：</span>每季度只保留 1～3 个 Top Priority，维护公开的“说 No 清单”。</div>
+        </div>
+        <div class="principle-card" data-sources="musk naval">
+          <div class="tags"><span class="tag tag-musk">埃隆·马斯克</span><span class="tag tag-naval">纳瓦尔</span></div>
+          <h4>时间块专注 × 狮子捕猎节律</h4>
+          <p>用大块免打扰时间（Time-blocking）消灭碎片切换成本；工作像狮子（锁定猎物 → 全力冲刺 → 深度恢复），绝不像奶牛（每天低效磨洋工 12 小时）。</p>
+          <div class="principle-action"><span>行动准则：</span>每天上午死守至少 1 个 90～120 分钟的“无通知攻坚块”。</div>
+        </div>
+        <div class="principle-card" data-sources="jobs naval">
+          <div class="tags"><span class="tag tag-jobs">史蒂夫·乔布斯</span><span class="tag tag-naval">纳瓦尔</span></div>
+          <h4>死守 A-Player 密度（智慧 × 能量 × 诚信）</h4>
+          <p>A 级人才只愿和 A 级人才共事；容忍一个 B 级人才会带来一群 C 级人才。看人三要素：高智慧、高能量、高诚信——缺第三条时，前两条越强越危险。</p>
+          <div class="principle-action"><span>行动准则：</span>宁可空缺多扛一段时间，绝不因赶进度降低核心伙伴标准。</div>
+        </div>
+        <div class="principle-card" data-sources="dalio jobs">
+          <div class="tags"><span class="tag tag-dalio">瑞·达利欧</span><span class="tag tag-jobs">史蒂夫·乔布斯</span></div>
+          <h4>极度坦诚，对事不对人</h4>
+          <p>拒绝办公室客套与背后抱怨。允许为了追求真理展开高质量的激烈辩论（Idea Meritocracy），但一旦基于可信度加权拍板，全员无条件对齐执行。</p>
+          <div class="principle-action"><span>行动准则：</span>会议不讨论“谁对”，只讨论“什么是对的（What is true）”。</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 3: Strategy -->
+    <div class="module-panel" data-panel="strategy">
+      <div class="principle-grid">
+        <div class="principle-card" data-sources="naval musk jobs">
+          <div class="tags"><span class="tag tag-naval">纳瓦尔</span><span class="tag tag-musk">马斯克</span><span class="tag tag-jobs">乔布斯</span></div>
+          <h4>通过升维逃离同质化红海竞争</h4>
+          <p>一旦陷入拼加班、拼降价 1% 的泥潭，说明没有壁垒。三条破局升维路径：物理/成本 10x 代差（马斯克）、极致体验审美溢价（乔布斯）、独特专长无人区（纳瓦尔）。</p>
+          <div class="principle-action"><span>行动准则：</span>立项前必答：“我们在哪个维度比现有方案好 10 倍，而非好 10%？”</div>
+        </div>
+        <div class="principle-card" data-sources="jobs musk">
+          <div class="tags"><span class="tag tag-jobs">史蒂夫·乔布斯</span><span class="tag tag-musk">埃隆·马斯克</span></div>
+          <h4>用户体验倒推 × 关键瓶颈垂直掌控</h4>
+          <p>永远从用户终极体验逆向推演技术与流程，而不是拿着技术找场景。把复杂消化在系统内部，把极致简单（The Best UI is No UI）留给用户；生死瓶颈绝不外包给平庸中间件。</p>
+          <div class="principle-action"><span>行动准则：</span>找出业务全链路中摩擦最大的 1 公里，亲手打通底层接口。</div>
+        </div>
+        <div class="principle-card" data-sources="dalio">
+          <div class="tags"><span class="tag tag-dalio">瑞·达利欧</span></div>
+          <h4>思考二阶与三阶后果，敬畏周期</h4>
+          <p>一阶收益（如补贴拉新、透支体验换短期数据）往往甜美，但二阶、三阶反噬决定生死。看懂经济与行业周期，在大众狂热时留有余地，在寒冬时蓄力重仓。</p>
+          <div class="principle-action"><span>行动准则：</span>所有关键战略多追问两遍：“然后呢（And then what）？”</div>
+        </div>
+        <div class="principle-card" data-sources="naval musk">
+          <div class="tags"><span class="tag tag-naval">纳瓦尔</span><span class="tag tag-musk">埃隆·马斯克</span></div>
+          <h4>用代码、AI 与数据打破线性人力诅咒</h4>
+          <p>如果业务规模扩大 10 倍，运营、审核和地推人力也要扩大 10 倍，这在工程上是失败的。把重复判断产品化、算法化、AI Agent 化，追求近零边际成本扩张。</p>
+          <div class="principle-action"><span>行动准则：</span>定期审视团队人效指标：单位产出所需人工是否呈指数下降？</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 4: Wealth -->
+    <div class="module-panel" data-panel="wealth">
+      <div class="formula-banner">
+        <div style="text-align:center;font-size:13px;font-weight:700;color:var(--naval);letter-spacing:0.06em;text-transform:uppercase;">纳瓦尔财富核心公式 · WEALTH EQUATION</div>
+        <div class="formula-row">
+          <div class="formula-box"><strong>专长</strong><small>Specific Knowledge</small></div>
+          <span class="formula-op">×</span>
+          <div class="formula-box"><strong>责任</strong><small>Accountability</small></div>
+          <span class="formula-op">×</span>
+          <div class="formula-box"><strong>无许可杠杆</strong><small>Code / AI / Media</small></div>
+          <span class="formula-op">×</span>
+          <div class="formula-box"><strong>复利时间</strong><small>Long-Term Games</small></div>
+        </div>
+      </div>
+
+      <div class="principle-grid">
+        <div class="principle-card" data-sources="naval">
+          <div class="tags"><span class="tag tag-naval">纳瓦尔</span></div>
+          <h4>追求财富（睡后资产），远离地位游戏</h4>
+          <p><strong>财富</strong>是睡觉时依然能为你赚钱的权益、产品或系统；<strong>金钱</strong>只是交换时间的筹码；<strong>地位</strong>是零和攀比游戏。不要用出卖工时的方式指望变富，必须拥有资产股权或产品所有权。</p>
+          <div class="principle-action"><span>行动准则：</span>把精力从“提升工时单价”转向“积累睡后复利资产”。</div>
+        </div>
+        <div class="principle-card" data-sources="naval">
+          <div class="tags"><span class="tag tag-naval">纳瓦尔</span></div>
+          <h4>产品化你自己（Productize Yourself）</h4>
+          <p>在“对你像玩耍、对别人像工作”的交叉领域建立不可速成复制的专长；敢于以真实姓名承担责任；再用<strong>代码/AI 与内容媒体</strong>这两大零边际成本无许可杠杆无限放大。</p>
+          <div class="principle-action"><span>行动准则：</span>把你反复输出的高质量判断力，打包成 AI 工具、模板或公开作品。</div>
+        </div>
+        <div class="principle-card" data-sources="naval">
+          <div class="tags"><span class="tag tag-naval">纳瓦尔</span></div>
+          <h4>理想时薪法则（Aspirational Hourly Rate）</h4>
+          <p>给自己定一个远高于当前收入的心理时薪（如 2,000 元/小时）。凡是低于该成本可外包、自动化或直接放弃的杂事，绝不拿生命去硬换，死守高判断力时间。</p>
+          <div class="principle-action"><span>行动准则：</span>立刻列出 3 件低于理想时薪却在消耗你的杂事，外包或砍掉。</div>
+        </div>
+        <div class="principle-card" data-sources="dalio musk naval">
+          <div class="tags"><span class="tag tag-dalio">瑞·达利欧</span><span class="tag tag-musk">马斯克</span><span class="tag tag-naval">纳瓦尔</span></div>
+          <h4>事业集中进攻，底仓全天候防御</h4>
+          <p>在主动事业与核心权益上集中火力博取 10x 不对称上行（马斯克/纳瓦尔）；在个人金融资产上用达利欧“全天候”思路分散不相关风险，绝不下会让自己一次出局的赌注。</p>
+          <div class="principle-action"><span>行动准则：</span>永远保留安全垫底仓，保证自己在任何周期里都不被迫贱卖核心资产。</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 5: Life -->
+    <div class="module-panel" data-panel="life">
+      <div class="principle-grid">
+        <div class="principle-card" data-sources="naval">
+          <div class="tags"><span class="tag tag-naval">纳瓦尔</span></div>
+          <h4>幸福即平静：主动修剪“欲望合约”</h4>
+          <p>欲望是你与自己签下的一份合约——“在得到 X 之前，我不允许自己快乐”。同一时间只保留 1 个最核心的大欲望，其余攀比和虚荣全部放手。平静（Peace）远高于刺激。</p>
+          <div class="principle-action"><span>行动准则：</span>焦虑时问自己：“我此刻签了哪份其实并不重要的欲望合约？”</div>
+        </div>
+        <div class="principle-card" data-sources="jobs">
+          <div class="tags"><span class="tag tag-jobs">史蒂夫·乔布斯</span></div>
+          <h4>向死而生与极简注意力防护</h4>
+          <p>定期做镜子测试：“如果今天是生命最后一天，我还想做今天安排的事吗？”清理冗余物品、低质量社交和手机信息流推送，把注意力视作最昂贵的稀缺品。</p>
+          <div class="principle-action"><span>行动准则：</span>关闭 90% 非必要 App 通知，保持物理桌面与数字桌面极度清爽。</div>
+        </div>
+        <div class="principle-card" data-sources="dalio">
+          <div class="tags"><span class="tag tag-dalio">瑞·达利欧</span></div>
+          <h4>痛苦 + 反思 = 进步（把挫折炼成燃料）</h4>
+          <p>痛苦不是羞耻，而是自然界发来的系统报错日志——提醒你撞上了一条尚未掌握的客观规律。学会在感到刺痛的瞬间切入“反思模式”，而非陷入情绪崩盘或自我辩护。</p>
+          <div class="principle-action"><span>行动准则：</span>遇到强烈挫败时，24 小时内写下“事实 + 根因 + 新原则”。</div>
+        </div>
+        <div class="principle-card" data-sources="naval dalio jobs">
+          <div class="tags"><span class="tag tag-naval">纳瓦尔</span><span class="tag tag-dalio">达利欧</span><span class="tag tag-jobs">乔布斯</span></div>
+          <h4>健康、每日静心与长期正和关系</h4>
+          <p>健康是 1，其余都是 0；每天 15～20 分钟冥想或无屏幕散步，清空大脑缓存（三位大师的共同习惯）；只和长期主义者玩长期游戏，远离消耗能量的零和关系。</p>
+          <div class="principle-action"><span>行动准则：</span>把睡眠、力量/有氧锻炼和每日 15 分钟独处写入不可取消日程。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: CONFLICT RESOLUTION -->
+  <section id="conflicts">
+    <div class="section-eyebrow">04 / INTERNALIZATION</div>
+    <h2 class="section-title">防止精神分裂：四大核心思想冲突的调和协议</h2>
+    <p class="section-desc">把别人的方法变成“我自己的”，最关键一步不是照单全收，而是明确<strong>在什么情境下切换哪一颗核心</strong>。</p>
+
+    <div class="grid-2">
+      <div class="conflict-card">
+        <div class="spectrum">
+          <div class="pole" style="color:var(--musk)">⚡ 马斯克 · 极度 Hardcore 狂飙</div>
+          <span class="vs-badge">VS</span>
+          <div class="pole right" style="color:var(--naval)">🌿 纳瓦尔 · 内心平静与松弛</div>
+        </div>
+        <div class="protocol-box">
+          <strong>我的融合协议：目标上马斯克，心态上纳瓦尔（狮子节奏）</strong>
+          <span>在选定的关键战役期（如 90 天攻坚），拿出极高标准与专注力全力捕猎；但内心剥离焦虑与虚荣，坦然接纳不确定性。打完硬仗立刻深度休整——Hardcore 的是专注度与交付标准，而不是低效熬夜与情绪内耗。</span>
+        </div>
+      </div>
+
+      <div class="conflict-card">
+        <div class="spectrum">
+          <div class="pole" style="color:var(--jobs)">✦ 乔布斯 · 极致直觉与独断</div>
+          <span class="vs-badge">VS</span>
+          <div class="pole right" style="color:var(--dalio)">🧭 达利欧 · 极度开放与可信度加权</div>
+        </div>
+        <div class="protocol-box">
+          <strong>我的融合协议：按阶段切换内核（创造期 vs 验证期）</strong>
+          <span>在 0→1 定义愿景与审美高度时启用乔布斯（伟大作品不可能靠民主妥协投出来）；一旦进入工程可行性、商业数据核查与失败复盘，立刻切回达利欧——欢迎高可信度专家用硬事实狠狠击穿自己的盲区。</span>
+        </div>
+      </div>
+
+      <div class="conflict-card">
+        <div class="spectrum">
+          <div class="pole" style="color:var(--musk)">🔧 马斯克 · 极致物理降本</div>
+          <span class="vs-badge">VS</span>
+          <div class="pole right" style="color:var(--jobs)">💎 乔布斯 · 极致审美与体验溢价</div>
+        </div>
+        <div class="protocol-box">
+          <strong>我的融合协议：幕后马斯克，台前乔布斯</strong>
+          <span>在用户看不见的内部流程、后台冗余、履约损耗与组织摩擦上，用马斯克的“白痴指数”砍到骨头；在触达用户心智的最后 1 厘米核心交互与品质魔力上，用乔布斯的工匠精神绝不妥协。</span>
+        </div>
+      </div>
+
+      <div class="conflict-card">
+        <div class="spectrum">
+          <div class="pole" style="color:var(--musk)">🚀 马斯克/乔布斯 · 重装带队攻坚</div>
+          <span class="vs-badge">VS</span>
+          <div class="pole right" style="color:var(--naval)">🪶 纳瓦尔 · 轻装代码与媒体杠杆</div>
+        </div>
+        <div class="protocol-box">
+          <strong>我的融合协议：组织角色重装赢战，个人底座轻装复利</strong>
+          <span>在企业与团队战场中，用马斯克算法 + 乔布斯减法 + 达利欧机制带队拿大结果；同时在个人长期人生资产上，始终用纳瓦尔杠杆沉淀可迁移专长、个人声誉、AI 工具与睡后资产，永远握有说 No 的底气。</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: INTERACTIVE SCENARIO COMPASS -->
+  <section id="compass">
+    <div class="section-eyebrow">05 / DECISION ROUTER</div>
+    <h2 class="section-title">此刻遇到难题？一键调用「四核联合处方」</h2>
+    <p class="section-desc">当你陷入具体困境时，不必从头翻书。选择你此刻面对的场景，系统立刻给出融合四核的即战力行动步骤。</p>
+
+    <div class="compass-layout">
+      <div class="scenario-list" id="scenario-buttons"></div>
+      <div class="scenario-output" id="scenario-output"></div>
+    </div>
+  </section>
+
+  <!-- SECTION 6: WORKBENCH (CHECKLIST + RITUALS + LIVING PRINCIPLES) -->
+  <section id="workbench">
+    <div class="section-eyebrow">06 / DAILY OPERATING WORKBENCH</div>
+    <h2 class="section-title">实战自检台与我的原则进化日志</h2>
+    <p class="section-desc">所有勾选与新增的原生原则均自动保存在当前浏览器的本地存储（localStorage）中，支持一键导出为 Markdown 备份。</p>
+
+    <div class="grid-2">
+      <!-- Decision Gate 6-Question Checklist -->
+      <div class="card">
+        <div class="checklist-header">
+          <div>
+            <h3 style="font-size:19px;font-weight:800;">重大决策「六问把关表」</h3>
+            <p style="font-size:13px;color:var(--text-muted);">立项、跳槽、大额投入、战略转向前逐条打勾</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="score-pill" id="check-score">0 / 6</span>
+            <button class="btn-icon" id="reset-checks" type="button" style="padding:4px 10px;font-size:12px;">重置</button>
+          </div>
+        </div>
+        <div id="decision-checklist"></div>
+      </div>
+
+      <!-- Operating Rituals -->
+      <div class="card">
+        <h3 style="font-size:19px;font-weight:800;margin-bottom:4px;">每日 / 每周 / 每季运行节律</h3>
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:18px;">极简才能持久，把原则变成无需意志力的习惯回路</p>
+
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="rx-step">
+            <div class="rx-step-head">
+              <span>☀️ 每日 Daily Loop</span>
+              <div class="tags"><span class="tag tag-jobs">乔布斯</span><span class="tag tag-musk">马斯克</span><span class="tag tag-naval">纳瓦尔</span></div>
+            </div>
+            <p style="color:var(--text-secondary);font-size:13.8px;">
+              • <strong>晨间 5min</strong>：定下今日唯一必须打穿的 1 件大事<br>
+              • <strong>白天 Block</strong>：死守 1 个 90～120 分钟免打扰深度冲刺块<br>
+              • <strong>晚间 15min</strong>：无屏幕冥想/散步；若有卡点写 1 句事实+反思
+            </p>
+          </div>
+
+          <div class="rx-step">
+            <div class="rx-step-head">
+              <span>📅 每周 Weekly Calibration</span>
+              <div class="tags"><span class="tag tag-musk">马斯克</span><span class="tag tag-dalio">达利欧</span><span class="tag tag-naval">纳瓦尔</span></div>
+            </div>
+            <p style="color:var(--text-secondary);font-size:13.8px;">
+              • <strong>删除审计</strong>：本周删掉了哪 1 个低效流程、无效会议或习惯？<br>
+              • <strong>原则入库</strong>：把本周最痛的一次摩擦提炼成 1 条书面原则<br>
+              • <strong>杠杆盘点</strong>：本周有多少小时投入在了可复用/复利资产上？
+            </p>
+          </div>
+
+          <div class="rx-step">
+            <div class="rx-step-head">
+              <span>🗓️ 每季 Quarterly Reset</span>
+              <div class="tags"><span class="tag tag-dalio">四核全面校准</span></div>
+            </div>
+            <p style="color:var(--text-secondary);font-size:13.8px;">
+              • <strong>Top 3 重置</strong>：清理发散项目，重新签发季度“说 No 清单”<br>
+              • <strong>关系与资产体检</strong>：审视合作圈诚信能量密度 & 资产风险平衡<br>
+              • <strong>镜子测试</strong>：诚实确认“我现在走的路，是真心想要的吗？”
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Living Principles Journal -->
+    <div class="card" style="margin-top:24px;">
+      <div class="checklist-header" style="flex-wrap:wrap;">
+        <div>
+          <h3 style="font-size:19px;font-weight:800;">我的原生原则进化日志（Living Principles）</h3>
+          <p style="font-size:13.5px;color:var(--text-muted);">每一次真实痛苦或突破，在这里沉淀成属于“我自己”的第 N 条原则</p>
+        </div>
+        <button class="btn-icon" id="export-md-btn" type="button">📋 复制为 Markdown</button>
+      </div>
+
+      <form class="journal-form" id="journal-form">
+        <select id="journal-core" aria-label="选择所属内核">
+          <option value="dalio">现实与系统（达利欧）</option>
+          <option value="musk">物理与执行（马斯克）</option>
+          <option value="jobs">品味与减法（乔布斯）</option>
+          <option value="naval">杠杆与心智（纳瓦尔）</option>
+        </select>
+        <input class="input" id="journal-input" type="text" placeholder="例如：遇到跨部门扯皮时，先拉出客观数据与责任人，15分钟内不解决直接升级决策..." required />
+        <button class="btn-primary" type="submit">+ 写入原则</button>
+      </form>
+
+      <div class="journal-list" id="journal-list"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <p>Personal OS v1.0 · 内化四核，保持清醒，持续迭代</p>
+    <p style="margin-top:6px;opacity:0.75;">纯离线单文件 HTML5 · 所有个人定制内容仅存储在您的本地浏览器</p>
+  </div>
+</footer>
+
+<script>
+(function() {
+  // ===== 1. THEME TOGGLE & READING PROGRESS =====
+  const html = document.documentElement;
+  const themeBtn = document.getElementById('theme-toggle');
+  const savedTheme = localStorage.getItem('pos_theme') || 'light';
+  function applyTheme(t) {
+    html.setAttribute('data-theme', t);
+    themeBtn.textContent = t === 'dark' ? '☀️ 浅色' : '🌙 深色';
+    localStorage.setItem('pos_theme', t);
+  }
+  applyTheme(savedTheme);
+  themeBtn.addEventListener('click', () => {
+    applyTheme(html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+
+  const progressBar = document.getElementById('progress-bar');
+  window.addEventListener('scroll', () => {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
+    progressBar.style.width = pct + '%';
+  }, { passive: true });
+
+  // ===== 2. EDITABLE MANIFESTO =====
+  const manifesto = document.getElementById('manifesto-editor');
+  const saveStatus = document.getElementById('save-status');
+  const savedManifesto = localStorage.getItem('pos_manifesto');
+  if (savedManifesto) manifesto.innerText = savedManifesto;
+  manifesto.addEventListener('input', () => {
+    localStorage.setItem('pos_manifesto', manifesto.innerText.trim());
+    saveStatus.textContent = '✓ 已自动保存';
+    clearTimeout(window._msTimer);
+    window._msTimer = setTimeout(() => { saveStatus.textContent = '已同步本地'; }, 1500);
+  });
+
+  // ===== 3. QUAD-CORE INTERACTIVE DATA =====
+  const CORES = {
+    dalio: {
+      name: '瑞·达利欧（Ray Dalio）',
+      role: 'Core 1 · 现实与系统校准核（Reality & Machine）',
+      color: 'var(--dalio)',
+      axiom: '“拥抱现实并应对它；痛苦 + 反思 = 进步。”',
+      weapons: [
+        ['两个“你”视角', '抽离出“设计者自己”，冷静俯视并修理“执行者自己”的行为机器。'],
+        ['可信度加权决策', '不是人人平等投票，而是听取有实战成功记录且逻辑经得起拷问的专家意见。'],
+        ['五步进化 + 二阶思维', '目标→问题→诊断→方案→践行，并永远追问“然后呢（二阶/三阶后果）？”。']
+      ],
+      warning: '⚠️ 单核失控副作用：过度依赖规则与流程程序化，容易丧失 0→1 的惊艳直觉与爆发速度。需用【乔布斯品味核 + 马斯克速度核】制衡。'
+    },
+    musk: {
+      name: '埃隆·马斯克（Elon Musk）',
+      role: 'Core 2 · 物理极限与极速执行核（Physics & Velocity）',
+      color: 'var(--musk)',
+      axiom: '“回到物理学基本事实重新推理；最好的零件是没有零件。”',
+      weapons: [
+        ['第一性原理 & 白痴指数', '拒绝类比惯例，拆解到物理/经济底层，猛砍一切荒谬溢价与流程摩擦。'],
+        ['五步算法（The Algorithm）', '质疑需求 → 删除多余 → 简化优化 → 加速周期 → 最后才自动化。'],
+        ['垂直整合 & 高密时间块', '关键瓶颈绝不外包给平庸第三方，用极致 Time-blocking 集中突破核心难点。']
+      ],
+      warning: '⚠️ 单核失控副作用：长期超负荷运转容易透支身心、摧毁人际温度，且容易陷入过度工程化。需用【纳瓦尔平静核 + 达利欧现实核】制衡。'
+    },
+    jobs: {
+      name: '史蒂夫·乔布斯（Steve Jobs）',
+      role: 'Core 3 · 品味、减法与极致专注核（Taste & Focus）',
+      color: 'var(--jobs)',
+      axiom: '“专注不是对你要做的事说 Yes，而是对另外 1000 件好事说 No。”',
+      weapons: [
+        ['人文与科技的十字路口', '以顶级审美品味（Taste）过滤平庸，从用户终极体验逆向倒推一切技术。'],
+        ['极致简洁与端到端掌控', '把复杂留在内部，把纯粹直观交给用户；对关键细节零妥协。'],
+        ['A-Player 文化 & 向死而生', '绝不容忍 B 级人才引发的平庸传染；用“生命最后一天”校准人生主线。']
+      ],
+      warning: '⚠️ 单核失控副作用：容易走向偏执、过度控制、忽视客观事实反馈与团队心理安全。需用【达利欧开放核 + 纳瓦尔松弛核】制衡。'
+    },
+    naval: {
+      name: '纳瓦尔·拉维坎特（Naval Ravikant）',
+      role: 'Core 4 · 复利杠杆与内心自由核（Leverage & Peace）',
+      color: 'var(--naval)',
+      axiom: '“用专长 × 责任 × 无许可杠杆致富；幸福是一种可以习得的技能。”',
+      weapons: [
+        ['无许可杠杆与产品化自己', '借用代码、AI 与媒体实现零边际成本复制，摆脱“线性出卖时间”。'],
+        ['狮子节奏 & 理想时薪', '全力冲刺后彻底休息；低于理想时薪的杂务果断外包或放弃。'],
+        ['修剪欲望合约 & 长期游戏', '把平静置于刺激之上；只与高诚信、高智慧、高能量的人玩长期正和游戏。']
+      ],
+      warning: '⚠️ 单核失控副作用：过度追求抽离自在，在需要重装攻坚、啃下超难工程硬仗时可能缺乏背水一战的锋芒。需用【马斯克速度核 + 乔布斯聚焦核】制衡。'
+    }
+  };
+
+  const coreContentEl = document.getElementById('core-content');
+  const coreTabs = document.querySelectorAll('.core-tab');
+  const svgNodes = document.querySelectorAll('.core-node');
+
+  function renderCore(key) {
+    const c = CORES[key];
+    coreTabs.forEach(t => t.classList.toggle('active', t.dataset.core === key));
+    svgNodes.forEach(n => n.classList.toggle('dimmed', n.dataset.core !== key));
+    coreContentEl.innerHTML = `
+      <div style="font-size:12.5px;font-weight:700;color:${c.color};margin-bottom:4px;">${c.role}</div>
+      <h3 style="font-size:24px;font-weight:800;letter-spacing:-0.02em;">${c.name}</h3>
+      <div class="axiom-quote" style="border-left-color:${c.color};">${c.axiom}</div>
+      <ul class="weapon-list">
+        ${c.weapons.map(w => `<li><span style="color:${c.color};font-weight:800;">▸</span><div><strong>${w[0]}：</strong>${w[1]}</div></li>`).join('')}
+      </ul>
+      <div class="warning-box">${c.warning}</div>
+    `;
+  }
+  coreTabs.forEach(btn => btn.addEventListener('click', () => renderCore(btn.dataset.core)));
+  svgNodes.forEach(node => node.addEventListener('click', () => renderCore(node.dataset.core)));
+  renderCore('dalio');
+
+  // ===== 4. 5-DIMENSION RADAR CHART (PURE SVG) =====
+  const radarDims = ['现实校准', '物理执行', '极致品味', '复利杠杆', '内心平静'];
+  const radarData = {
+    all:   { vals: [95, 96, 95, 96, 92], color: 'var(--text)',  fill: 'rgba(37, 99, 235, 0.14)', caption: '<strong>我的融合 OS（外包络线）</strong>：取四核之长补单核之短——既有破局锋芒与顶级品味，又有冷静纠偏与复利平静。' },
+    dalio: { vals: [98, 70, 58, 78, 82], color: 'var(--dalio)', fill: 'var(--dalio-soft)', caption: '<strong>瑞·达利欧轮廓</strong>：在「现实校准」与系统化复盘上近乎满分，配合冥想心态稳健，但产品审美爆发力不是主项。' },
+    musk:  { vals: [80, 99, 76, 86, 35], color: 'var(--musk)',  fill: 'var(--musk-soft)', caption: '<strong>埃隆·马斯克轮廓</strong>：「物理执行」突破天际，但「内心平静」是明显短板——必须用纳瓦尔心法保护身心。' },
+    jobs:  { vals: [64, 82, 99, 76, 60], color: 'var(--jobs)',  fill: 'var(--jobs-soft)', caption: '<strong>史蒂夫·乔布斯轮廓</strong>：「极致品味」与减法聚焦登峰造极，但在开放接纳反面事实与情绪松弛上需达利欧补足。' },
+    naval: { vals: [86, 56, 78, 99, 98], color: 'var(--naval)', fill: 'var(--naval-soft)', caption: '<strong>纳瓦尔轮廓</strong>：「复利杠杆」与「内心平静」双巅峰，但在超大型重装工程攻坚上需马斯克与乔布斯注入火力。' }
+  };
+
+  function polarPoint(cx, cy, r, idx, total) {
+    const angle = (Math.PI * 2 * idx / total) - Math.PI / 2;
+    return [cx + r * Math.cos(angle), cy + r * Math.sin(angle)];
+  }
+
+  function renderRadar(key) {
+    const svg = document.getElementById('radar-svg');
+    const cx = 210, cy = 168, maxR = 112;
+    const levels = [0.25, 0.5, 0.75, 1];
+    let markup = '';
+
+    // Grid webs
+    levels.forEach(lv => {
+      const pts = radarDims.map((_, i) => polarPoint(cx, cy, maxR * lv, i, 5).join(',')).join(' ');
+      markup += `<polygon points="${pts}" fill="none" stroke="var(--border)" stroke-width="1" />`;
+    });
+
+    // Axes & labels
+    radarDims.forEach((label, i) => {
+      const [x, y] = polarPoint(cx, cy, maxR, i, 5);
+      const [lx, ly] = polarPoint(cx, cy, maxR + 28, i, 5);
+      markup += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--border)" stroke-width="1" />`;
+      markup += `<text x="${lx}" y="${ly + 4}" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-secondary)">${label}</text>`;
+    });
+
+    // Background envelope reference when inspecting a single master
+    if (key !== 'all') {
+      const envPts = radarData.all.vals.map((v, i) => polarPoint(cx, cy, maxR * (v / 100), i, 5).join(',')).join(' ');
+      markup += `<polygon points="${envPts}" fill="none" stroke="var(--border-strong)" stroke-width="1.5" stroke-dasharray="4 4" />`;
+    }
+
+    // Active polygon
+    const d = radarData[key];
+    const pts = d.vals.map((v, i) => polarPoint(cx, cy, maxR * (v / 100), i, 5));
+    markup += `<polygon points="${pts.map(p => p.join(',')).join(' ')}" fill="${d.fill}" stroke="${d.color}" stroke-width="2.6" stroke-linejoin="round" />`;
+    pts.forEach(([x, y]) => {
+      markup += `<circle cx="${x}" cy="${y}" r="4.2" fill="var(--bg-elevated)" stroke="${d.color}" stroke-width="2.2" />`;
+    });
+
+    svg.innerHTML = markup;
+    document.getElementById('radar-caption').innerHTML = d.caption;
+    document.querySelectorAll('.radar-btn').forEach(b => b.classList.toggle('active', b.dataset.radar === key));
+  }
+
+  document.querySelectorAll('.radar-btn').forEach(btn => {
+    btn.addEventListener('click', () => renderRadar(btn.dataset.radar));
+  });
+  renderRadar('all');
+
+  // ===== 5. SUBSYSTEM TABS & MASTER SOURCE FILTER =====
+  const subTabs = document.querySelectorAll('.sub-tab');
+  const panels = document.querySelectorAll('.module-panel');
+  const filterChips = document.querySelectorAll('.filter-chip');
+  let activeFilter = 'all';
+
+  function applyFilter() {
+    document.querySelectorAll('.principle-card').forEach(card => {
+      if (activeFilter === 'all') {
+        card.classList.remove('muted');
+      } else {
+        const srcs = (card.dataset.sources || '').split(' ');
+        card.classList.toggle('muted', !srcs.includes(activeFilter));
+      }
+    });
+  }
+
+  subTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      subTabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      panels.forEach(p => {
+        const isMatch = p.dataset.panel === tab.dataset.tab;
+        p.classList.toggle('active', isMatch);
+        p.classList.toggle('animate-in', isMatch);
+      });
+      applyFilter();
+    });
+  });
+
+  filterChips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      activeFilter = chip.dataset.filter;
+      filterChips.forEach(c => c.classList.toggle('active', c.dataset.filter === activeFilter));
+      applyFilter();
+    });
+  });
+
+  // ===== 6. SCENARIO COMPASS =====
+  const SCENARIOS = [
+    {
+      id: 'scattered',
+      title: '😵‍💫 事情太杂、战线拉太长，推进不动',
+      summary: '你的系统发生了严重“注意力碎片化”。此时最忌讳继续加人或熬夜加班，必须立刻做减法手术。',
+      steps: [
+        { core: 'jobs', label: '史蒂夫·乔布斯 · 砍掉 80%', text: '列出手头所有事项，强行只圈出决定成败的 Top 1～2 项，其余全部暂停或正式说 No。' },
+        { core: 'musk', label: '埃隆·马斯克 · 删掉愚蠢流程', text: '砍掉本周一半的同步汇报会和冗余审批，给唯一主战场留出每天 2 小时免打扰 Time-block。' },
+        { core: 'dalio', label: '瑞·达利欧 · 追查根因', text: '复盘为什么会接这么多杂事：是目标没对齐，还是不敢拒绝？把边界写成团队规则。' }
+      ],
+      now: '立刻打开日历，取消明天 2 个低价值会议，并写下你本周唯一必须打穿的 1 个目标。'
+    },
+    {
+      id: 'anxious',
+      title: '🌧️ 陷入情绪内耗、焦虑、怕犯错或被质疑',
+      summary: '情绪大脑接管了方向盘，此时做的任何决策都是低质量的。必须先切回观察者视角。',
+      steps: [
+        { core: 'naval', label: '纳瓦尔 · 撤回多余欲望合约', text: '问自己：我此刻的痛苦，是不是因为同时执着于“面子、控制感、他人认可”？放下无关执念，回到呼吸与当下。' },
+        { core: 'dalio', label: '瑞·达利欧 · 启动“两个我”', text: '把情绪翻译成冷静的工程师日志：这件事的客观事实是什么？哪怕真错了，最坏后果是什么？痛苦只是升级信号。' },
+        { core: 'jobs', label: '史蒂夫·乔布斯 · 镜子校准', text: '拉长到人生尺度看：这件事在 3 年后重要吗？如果不重要，为什么允许它偷走我今天的心境？' }
+      ],
+      now: '离开屏幕 15 分钟散步或静坐，回来后用 3 句不带情绪形容词的话写下现状与下一步最小动作。'
+    },
+    {
+      id: 'red-ocean',
+      title: '⚔️ 业务/产品陷入红海内卷，跟对手互相放血',
+      summary: '在对手定义的规则里拼 1% 的改进永远赢不了。你需要物理级降本、体验级升维或开辟无人区。',
+      steps: [
+        { core: 'musk', label: '埃隆·马斯克 · 第一性原理算物理账', text: '拆解端到端耗时与成本构成，找出白痴指数最高的环节，用技术/算法/直连把成本或耗时打穿 30%+。' },
+        { core: 'jobs', label: '史蒂夫·乔布斯 · 砍掉复杂，造体验魔力', text: '别再跟竞对抄功能清单了！找到用户最痛的那 1 个核心交互，做到极简、无脑、令人惊叹（Zero-UI）。' },
+        { core: 'naval', label: '纳瓦尔 · 叠加无许可杠杆', text: '把最耗人力的环节重构为 AI Agent、自动化软件或内容飞轮，让边际成本趋近于零。' }
+      ],
+      now: '画一张从需求到交付的全链路表，标出“用户最烦的 1 步”和“成本最荒谬的 1 步”，下周只攻这两点。'
+    },
+    {
+      id: 'big-decision',
+      title: '⚖️ 面临重大决策（战略/职业/投资），怕踩大坑',
+      summary: '高赌注决策拼的不是勇气，而是信息精度、二阶视野和风险底线控制。',
+      steps: [
+        { core: 'dalio', label: '瑞·达利欧 · 可信度加权 + 二阶后果', text: '找 2 位在这个领域真正赢过（且利益不冲突）的高手狠狠挑刺；推演做完后 6 个月和 3 年的二阶、三阶连锁反应。' },
+        { core: 'musk', label: '埃隆·马斯克 · 检验底层假设', text: '把支撑决策的 3 个核心前提写下来：哪一条是基于物理/硬数据，哪一条只是“大家都这么说”？' },
+        { core: 'naval', label: '纳瓦尔 · 检验不对称性与复利', text: '看清赔率：下行是否可控（绝不出局）？上行是否具备长期复利与高杠杆？如果答案纠结，大概率是 No。' }
+      ],
+      now: '向下滚动到「重大决策六问把关表」，逐项打勾，未过 5 项前暂缓拍板。'
+    },
+    {
+      id: 'busy-no-compound',
+      title: '🏃 每天都很忙，却感觉没有长期积累和自由度',
+      summary: '你掉进了“奶牛式线性质押时间”的陷阱——一直在交付一次性苦力，没有沉淀资产和杠杆。',
+      steps: [
+        { core: 'naval', label: '纳瓦尔 · 审计杠杆与专长', text: '盘点过去一个月：有多少产出在 1 年后还能持续替你工作？开始用代码、AI 工作流、可复用方法论或个人内容“产品化你自己”。' },
+        { core: 'naval', label: '纳瓦尔 · 启用理想时薪', text: '定一个高出当前 3 倍的理想时薪，把低价值重复劳作外包、工具化或坚决砍掉。' },
+        { core: 'jobs', label: '史蒂夫·乔布斯 · 保护代表作', text: '与其参与 20 个匿名零碎任务，不如亲手打造 1 个署名负责、能放进人生履历的顶级代表作。' }
+      ],
+      now: '从下周起，每周固定锁死 5 小时，专门用来建设 1 项“可无限复用的个人杠杆资产”（工具/AI系统/深度作品）。'
+    },
+    {
+      id: 'team-mediocre',
+      title: '🧩 团队沟通低效、汇报多产出少、平庸感蔓延',
+      summary: '官僚熵增和“礼貌的虚伪”正在吞噬组织战斗力，必须用高坦诚与高密度人才重置文化。',
+      steps: [
+        { core: 'musk', label: '埃隆·马斯克 · 去中台 & 需求署实名', text: '消灭“部门传话”，让写代码/做产品的人直面一线真实问题；所有需求和流程必须挂具体个人名字并定期清理。' },
+        { core: 'dalio', label: '瑞·达利欧 · 建立创意择优坦诚文化', text: '公开鼓励就事论事的尖锐反对，严禁会上沉默会后抱怨；每次事故只做系统根因复盘并公开沉淀原则。' },
+        { core: 'jobs', label: '史蒂夫·乔布斯 · 提升 A-Player 密度', text: '绝不迁就低标准。给最强的核心骨干最大的授权与清晰战场，把消耗团队士气的平庸环节果断换血。' }
+      ],
+      now: '下次周会砍掉 PPT 念稿环节，只讨论 2 件事：“当前最大的真实卡点是什么？”和“这周删掉了什么冗余工作？”。'
+    }
+  ];
+
+  const scBtns = document.getElementById('scenario-buttons');
+  const scOut = document.getElementById('scenario-output');
+  const tagMap = { dalio: 'tag-dalio', musk: 'tag-musk', jobs: 'tag-jobs', naval: 'tag-naval' };
+
+  function renderScenario(id) {
+    const s = SCENARIOS.find(x => x.id === id);
+    scBtns.querySelectorAll('.scenario-btn').forEach(b => b.classList.toggle('active', b.dataset.id === id));
+    scOut.innerHTML = `
+      <div>
+        <div class="section-eyebrow" style="margin-bottom:4px;">QUAD-CORE PRESCRIPTION</div>
+        <h3 style="font-size:21px;font-weight:800;margin-bottom:8px;">${s.title}</h3>
+        <p style="font-size:14.5px;color:var(--text-secondary);">${s.summary}</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        ${s.steps.map((st, idx) => `
+          <div class="rx-step">
+            <div class="rx-step-head">
+              <span>Step ${idx + 1}</span>
+              <span class="tag ${tagMap[st.core]}">${st.label}</span>
+            </div>
+            <p style="color:var(--text-secondary);font-size:14px;">${st.text}</p>
+          </div>
+        `).join('')}
+      </div>
+      <div style="padding:14px 16px;border-radius:12px;background:var(--naval-soft);border:1px solid var(--naval);font-size:14px;">
+        <strong style="color:var(--naval);">⚡ 此时此刻的唯一最小行动：</strong>
+        <span style="color:var(--text);">${s.now}</span>
+      </div>
+    `;
+  }
+
+  scBtns.innerHTML = SCENARIOS.map(s => `
+    <button class="scenario-btn" data-id="${s.id}" type="button">
+      <span>${s.title}</span>
+      <span style="opacity:0.5;">→</span>
+    </button>
+  `).join('');
+  scBtns.querySelectorAll('.scenario-btn').forEach(b => b.addEventListener('click', () => renderScenario(b.dataset.id)));
+  renderScenario('scattered');
+
+  // ===== 7. DECISION CHECKLIST (PERSISTED) =====
+  const QUESTIONS = [
+    { id: 'q1', core: 'dalio', badge: '达利欧', title: 'Q1｜现实检验', desc: '我依据的是客观硬事实，而非面子、情绪或一厢情愿？且已听取高可信度反对者的挑战？' },
+    { id: 'q2', core: 'musk',  badge: '马斯克', title: 'Q2｜第一性原理', desc: '如果从零基于物理/经济本质重构，这就是最简路径吗？动手前能先砍掉 50% 多余步骤吗？' },
+    { id: 'q3', core: 'jobs',  badge: '乔布斯', title: 'Q3｜专注与品味', desc: '这件事值得我对另外 5 件“看起来不错的事”说 No 吗？交付标准配得上“卓越”吗？' },
+    { id: 'q4', core: 'naval', badge: '纳瓦尔', title: 'Q4｜杠杆与复利', desc: '这是能通过代码、AI、系统、内容或股权产生长期复利的事，而非一次性卖时间？' },
+    { id: 'q5', core: 'dalio', badge: '达利欧', title: 'Q5｜二阶后果与底线', desc: '推演过 6 个月与 3 年后的二阶/三阶后果吗？如果最坏情况发生，我能完好活下来吗？' },
+    { id: 'q6', core: 'naval', badge: '纳瓦尔×乔布斯', title: 'Q6｜本心校准', desc: '如果明天不需要向任何人炫耀或证明地位，我内心依然笃定想做这件事吗？' }
+  ];
+
+  let checkState = JSON.parse(localStorage.getItem('pos_checks') || '{}');
+  const checkContainer = document.getElementById('decision-checklist');
+  const scorePill = document.getElementById('check-score');
+
+  function renderChecklist() {
+    let count = 0;
+    checkContainer.innerHTML = QUESTIONS.map(q => {
+      const checked = !!checkState[q.id];
+      if (checked) count++;
+      return `
+        <label class="check-item ${checked ? 'checked' : ''}">
+          <input type="checkbox" data-qid="${q.id}" ${checked ? 'checked' : ''} />
+          <div>
+            <div class="check-title">${q.title} <span class="tag ${tagMap[q.core]}">${q.badge}</span></div>
+            <div class="check-desc">${q.desc}</div>
+          </div>
+        </label>
+      `;
+    }).join('');
+    scorePill.textContent = count === 6 ? '6 / 6 · 可执行 ✓' : `${count} / 6`;
+    scorePill.classList.toggle('ready', count >= 5);
+
+    checkContainer.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+      cb.addEventListener('change', () => {
+        checkState[cb.dataset.qid] = cb.checked;
+        localStorage.setItem('pos_checks', JSON.stringify(checkState));
+        renderChecklist();
+      });
+    });
+  }
+  document.getElementById('reset-checks').addEventListener('click', () => {
+    checkState = {};
+    localStorage.setItem('pos_checks', '{}');
+    renderChecklist();
+  });
+  renderChecklist();
+
+  // ===== 8. LIVING PRINCIPLES JOURNAL (PERSISTED + MD EXPORT) =====
+  const defaultEntries = [
+    { id: 1, date: '2026-12-23', core: 'musk', text: '任何复杂方案在动手优化前，先强迫自己删掉 30% 以上非核心步骤与需求。' },
+    { id: 2, date: '2026-12-23', core: 'naval', text: '目标保持高标准冲刺，心态保持低焦虑松弛；每季度审计一次“无许可杠杆”占比。' }
+  ];
+  let entries = JSON.parse(localStorage.getItem('pos_journal') || 'null') || defaultEntries;
+  const coreLabelMap = { dalio: '达利欧 · 系统', musk: '马斯克 · 执行', jobs: '乔布斯 · 品味', naval: '纳瓦尔 · 杠杆' };
+  const journalList = document.getElementById('journal-list');
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+
+  function renderJournal() {
+    if (!entries.length) {
+      journalList.innerHTML = '<div style="text-align:center;padding:24px;color:var(--text-muted);font-size:14px;">暂无记录，写下你的第一条原生个人原则吧。</div>';
+      return;
+    }
+    journalList.innerHTML = entries.map((e, i) => `
+      <div class="journal-entry">
+        <div>
+          <div class="journal-meta">
+            <span>P-${String(entries.length - i).padStart(3, '0')}</span>
+            <span>·</span>
+            <span>${escapeHtml(e.date)}</span>
+            <span class="tag ${tagMap[e.core]}">${coreLabelMap[e.core]}</span>
+          </div>
+          <div style="font-size:14.8px;color:var(--text);">${escapeHtml(e.text)}</div>
+        </div>
+        <button class="btn-del" data-del="${e.id}" type="button" title="删除">✕</button>
+      </div>
+    `).join('');
+
+    journalList.querySelectorAll('[data-del]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = Number(btn.dataset.del);
+        entries = entries.filter(x => x.id !== id);
+        localStorage.setItem('pos_journal', JSON.stringify(entries));
+        renderJournal();
+      });
+    });
+  }
+
+  document.getElementById('journal-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const input = document.getElementById('journal-input');
+    const core = document.getElementById('journal-core').value;
+    const text = input.value.trim();
+    if (!text) return;
+    const today = new Date().toISOString().slice(0, 10);
+    entries.unshift({ id: Date.now(), date: today, core, text });
+    localStorage.setItem('pos_journal', JSON.stringify(entries));
+    input.value = '';
+    renderJournal();
+  });
+
+  document.getElementById('export-md-btn').addEventListener('click', () => {
+    const md = [
+      '# 我的原生原则进化日志',
+      '',
+      `> 北极星宣言：${manifesto.innerText.trim()}`,
+      '',
+      ...entries.map((e, i) => `- **P-${String(entries.length - i).padStart(3, '0')}** [${e.date}] [${coreLabelMap[e.core]}] ${e.text}`)
+    ].join('\n');
+    navigator.clipboard.writeText(md).then(() => {
+      const btn = document.getElementById('export-md-btn');
+      btn.textContent = '✓ 已复制 Markdown';
+      setTimeout(() => { btn.textContent = '📋 复制为 Markdown'; }, 1800);
+    }).catch(() => {
+      alert('请手动复制以下内容：\n\n' + md);
+    });
+  });
+
+  renderJournal();
+})();
+</script>
+</body>
+</html>
