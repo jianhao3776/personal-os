@@ -62,12 +62,13 @@
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; font-size: 16px; }
+  html { scroll-behavior: smooth; font-size: 16px; overflow-x: hidden; }
   body {
     font-family: var(--font-sans);
     background: var(--bg);
     color: var(--text);
     line-height: 1.7;
+    overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     transition: background 0.25s ease, color 0.25s ease;
   }
@@ -140,10 +141,10 @@
   .hero { padding: 68px 0 56px; position: relative; }
   .hero-badge {
     display: inline-flex; align-items: center; gap: 8px;
-    padding: 5px 14px; border-radius: 999px;
+    padding: 5px 14px; border-radius: 999px; max-width: 100%;
     background: var(--bg-elevated); border: 1px solid var(--border);
-    font-size: 12.5px; font-weight: 600; color: var(--text-secondary);
-    box-shadow: var(--shadow-sm); margin-bottom: 22px;
+    font-size: 12px; font-weight: 600; color: var(--text-secondary);
+    box-shadow: var(--shadow-sm); margin-bottom: 22px; flex-wrap: wrap;
   }
   .hero h1 {
     font-size: clamp(32px, 5vw, 52px); font-weight: 850; letter-spacing: -0.04em;
@@ -208,6 +209,9 @@
   /* Quad-Core Interactive Visual */
   .quad-layout {
     display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 28px; align-items: center;
+  }
+  .quad-layout > *, .compass-layout > *, .grid-2 > *, .grid-3 > *, .grid-4 > *, .pipeline-grid > *, .principle-grid > * {
+    min-width: 0;
   }
   @media (max-width: 960px) { .quad-layout { grid-template-columns: 1fr; } }
 
@@ -453,6 +457,37 @@
     padding: 36px 0 60px; text-align: center; color: var(--text-muted); font-size: 13.5px;
   }
 
+  /* Mobile Responsive Polish */
+  @media (max-width: 768px) {
+    .container { padding: 0 16px; }
+    section { padding: 44px 0; }
+    .hero { padding: 36px 0 36px; }
+    .nav-inner { flex-wrap: wrap; padding: 10px 16px; gap: 8px; }
+    .brand { order: 1; }
+    .nav-actions { order: 2; }
+    .nav-actions .btn-print { display: none; }
+    .nav-links {
+      order: 3; width: 100%; padding-top: 6px; border-top: 1px solid var(--border);
+      gap: 4px; -webkit-overflow-scrolling: touch;
+    }
+    .nav-links a { font-size: 12.5px; padding: 5px 9px; background: var(--bg-subtle); border-radius: 999px; }
+    .hero-badge { font-size: 10.5px; padding: 4px 11px; letter-spacing: 0.02em; }
+    .pill { font-size: 12.5px; padding: 6px 12px; }
+    .manifesto-box { padding: 16px; }
+    .manifesto-header { flex-direction: column; align-items: flex-start; gap: 4px; }
+    .manifesto-text { font-size: 15px; padding: 6px 8px; }
+    .card, .core-detail, .scenario-output, .conflict-card, .step-card, .principle-card { padding: 18px; }
+    .svg-stage { padding: 12px; border-radius: var(--radius-md); }
+    .core-detail { min-height: auto; }
+    .axiom-quote { font-size: 16px; padding: 12px 14px; }
+    .sub-tab { padding: 7px 12px; font-size: 13px; }
+    .spectrum { grid-template-columns: 1fr; gap: 8px; text-align: left; }
+    .pole.right { text-align: left; }
+    .vs-badge { justify-self: start; }
+    .formula-box { min-width: 110px; padding: 10px 12px; }
+    .scenario-btn { font-size: 13.5px; padding: 12px 14px; }
+  }
+
   /* Print Friendly */
   @media print {
     .nav, #progress-bar, .btn-icon, .journal-form, .btn-del { display: none !important; }
@@ -481,7 +516,7 @@
     </nav>
     <div class="nav-actions">
       <button class="btn-icon" id="theme-toggle" type="button" title="切换深浅主题">🌙 深色</button>
-      <button class="btn-icon" onclick="window.print()" type="button" title="打印或导出PDF">🖨️ 打印</button>
+      <button class="btn-icon btn-print" onclick="window.print()" type="button" title="打印或导出PDF">🖨️ 打印</button>
     </div>
   </div>
 </header>
